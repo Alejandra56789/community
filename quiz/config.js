@@ -43,7 +43,7 @@ window.QUIZ_CONFIG = {
   // Botón "Book a free 30-min call with me" debajo del botón de prueba.
   // Pega aquí tu enlace de agenda (Calendly, Google Calendar, etc.).
   // Déjalo vacío ("") para quitarlo.
-  callUrl: "",
+  callUrl: "https://tidycal.com/progresspanish/30minutesmeetingwithale",
 
   // Enlace pequeño "Not sure yet? Send me a message" debajo del botón de prueba.
   // Déjalo vacío ("") para quitarlo.
