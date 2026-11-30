@@ -187,6 +187,7 @@ em.es { font-style: italic; color: var(--primary); font-weight: 600; }
 .testimonial .video.vertical { aspect-ratio: 9 / 16; width: 100%; max-width: 340px; margin-left: auto; margin-right: auto; }
 .cta { display: flex; flex-direction: column; gap: 10px; align-items: stretch; padding-block: 6px 10px; }
 .cta .small { text-align: center; }
+.cta-top { margin: 4px 0 22px; }
 .cta-title { margin: 0; text-align: center; font-size: 20px; }
 #paypal-buttons { min-height: 120px; background: #fff; border-radius: 12px; padding: 12px; }
 .signoff { font-family: "Poppins", sans-serif; font-weight: 500; color: var(--ink-soft); text-align: center; }
@@ -558,6 +559,12 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
         '<span class="badge">Your learner type: ' + esc(r.name) + '</span>' +
         '<h1>' + esc(r.title(cap(name))) + '</h1>' +
         videoBlock((CFG.videos || {})[id], "Your video from Ale · 2–3 min", true) +
+        // Botones arriba, justo debajo del video (antes solo estaban al final de la página)
+        '<div class="cta cta-top">' +
+          (CFG.callUrl ? '<a class="btn block" data-cta="call" data-pos="arriba" href="' + esc(CFG.callUrl) + '" target="_blank" rel="noopener">Book a free 30-min call with me</a>' +
+            '<p class="small">A relaxed chat about your Spanish and your next step. No pressure.</p>' : '') +
+          '<a class="btn block ghost" data-cta="trial" data-pos="arriba" href="' + esc(withFrom(CFG.trialUrl)) + '" target="_top" rel="noopener">Start my 7-day free trial</a>' +
+        '</div>' +
         '<div class="prose">' + r.body.map(function (p) { return '<p>' + p + '</p>'; }).join("") + '</div>' +
         '<div class="route"><h3>Your route</h3><ol>' + r.route.map(function (s) { return '<li><div>' + s + '</div></li>'; }).join("") + '</ol></div>' +
         '<p class="bridge">' + r.bridge + '</p>' +
@@ -568,10 +575,10 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
               '<div id="paypal-buttons"></div>' +
               '<p class="small">Then USD 57/month, founding member price. Cancel anytime.</p>' +
               '<p class="small" id="paypal-fallback" hidden><a href="' + esc(CFG.trialUrl || "#") + '" target="_top" rel="noopener">Payment not loading? Continue here</a></p>'
-            : '<a class="btn block" id="trialBtn" href="' + esc(withFrom(CFG.trialUrl)) + '" target="_top" rel="noopener">Start my 7-day free trial</a>' +
+            : '<a class="btn block" data-cta="trial" data-pos="abajo" href="' + esc(withFrom(CFG.trialUrl)) + '" target="_top" rel="noopener">Start my 7-day free trial</a>' +
               '<p class="small">Then USD 57/month, founding member price. Cancel anytime.</p>') +
           (CFG.callUrl ? '<p class="call-note" style="margin-top:14px">Not sure if it\u2019s for you? Let\u2019s talk first.</p>' +
-            '<a class="btn block ghost" id="callBtn" href="' + esc(CFG.callUrl) + '" target="_blank" rel="noopener">Book a free 30-min call with me</a>' : '') +
+            '<a class="btn block ghost" data-cta="call" data-pos="abajo" href="' + esc(CFG.callUrl) + '" target="_blank" rel="noopener">Book a free 30-min call with me</a>' : '') +
           (CFG.messageUrl ? '<p class="msg-link">' + (CFG.callUrl ? 'Prefer to write?' : 'Not sure yet?') + ' <a href="' + esc(CFG.messageUrl) + '" target="_blank" rel="noopener">Send me a message on Instagram</a></p>' : '') +
         '</div>' +
         '<p class="signoff" lang="es">' + esc(r.signoff) + ' · Ale</p>' +
@@ -580,10 +587,14 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
     if (CFG.paypalPlanId) mountPaypal();
     videoType = id;
     step("Paso4_VioResultado", { content_name: id });
-    var tb = document.getElementById("trialBtn");
-    if (tb) tb.addEventListener("click", function () { step("Paso6_ClicPrueba", { content_name: id }); });
-    var cb = document.getElementById("callBtn");
-    if (cb) cb.addEventListener("click", function () { step("Paso6_ClicLlamada", { content_name: id }); });
+    app.querySelectorAll("[data-cta]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        var ev = b.getAttribute("data-cta") === "call" ? "Paso6_ClicLlamada" : "Paso6_ClicPrueba";
+        step(ev, { content_name: id, posicion: b.getAttribute("data-pos") });
+        // El clic a la prueba cambia de página: esperamos un instante para que el píxel alcance a enviarse
+        if (b.target === "_top") { e.preventDefault(); var u = b.href; setTimeout(function () { window.location.href = u; }, 300); }
+      });
+    });
     var ml = app.querySelector(".msg-link a");
     if (ml) ml.addEventListener("click", function () { step("Paso6_ClicInstagram", { content_name: id }); });
     setupUnmute();
