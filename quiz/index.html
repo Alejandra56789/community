@@ -190,6 +190,14 @@ em.es { font-style: italic; color: var(--primary); font-weight: 600; }
 .cta-top { margin: 4px 0 22px; }
 .cta-title { margin: 0; text-align: center; font-size: 20px; }
 #paypal-buttons { min-height: 120px; background: #fff; border-radius: 12px; padding: 12px; }
+.about { display: flex; flex-direction: column; gap: 12px; max-width: 36em; }
+.about h3 { color: var(--accent); }
+.keep { gap: 12px; border-color: var(--accent); }
+.keep h3 { font-size: 20px; }
+.keep .row { display: grid; gap: 10px; }
+@media (min-width: 560px) { .keep .row { grid-template-columns: 1fr 1.4fr; } }
+.keep .done { font-weight: 600; color: var(--accent); }
+#systeme-form { background: #fff; border-radius: 12px; padding: 8px; }
 .signoff { font-family: "Poppins", sans-serif; font-weight: 500; color: var(--ink-soft); text-align: center; }
 footer { padding-top: 26px; font-size: 13px; color: var(--muted); text-align: center; }
 </style>
@@ -436,8 +444,12 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
     var cold = commit === "exploring" || commit === "curious";
     var optin = (cold && CFG.systemeOptinCurious) || (CFG.systemeOptinUrls || {})[id];
     step("Paso2_TerminoQuiz", { content_name: id, compromiso: commit });
-    if (optin) { setTimeout(function () { window.location.href = optin; }, 300); return; }
-    renderEmail(id);
+    // Antes: aquí se iba a la página de Systeme a dejar el correo. Ahora el resultado sale directo
+    // y el correo se pide de forma suave dentro de la página (cuadro "Get your full plan").
+    if (optin && CFG.resultFirst === false) { setTimeout(function () { window.location.href = optin; }, 300); return; }
+    if (CFG.resultFirst === false) { renderEmail(id); return; }
+    try { history.replaceState(null, "", "?type=" + id); } catch (e) {}
+    renderResult(id, "", false);
   }
 
   function renderEmail(id) {
@@ -559,13 +571,14 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
         '<span class="badge">Your learner type: ' + esc(r.name) + '</span>' +
         '<h1>' + esc(r.title(cap(name))) + '</h1>' +
         videoBlock((CFG.videos || {})[id], "Your video from Ale · 2–3 min", true) +
-        // Botones arriba, justo debajo del video (antes solo estaban al final de la página)
+        // Orden: video → explicación breve del tipo → llamada → comunidad → correo (suave)
+        '<div class="about"><h3>What it means to be a ' + esc(r.name) + '</h3>' + r.body.map(function (p) { return '<p>' + p + '</p>'; }).join("") + '</div>' +
         '<div class="cta cta-top">' +
           (CFG.callUrl ? '<a class="btn block" data-cta="call" data-pos="arriba" href="' + esc(CFG.callUrl) + '" target="_blank" rel="noopener">Book a free 30-min call with me</a>' +
             '<p class="small">A relaxed chat about your Spanish and your next step. No pressure.</p>' : '') +
-          '<a class="btn block ghost" data-cta="trial" data-pos="arriba" href="' + esc(withFrom(CFG.trialUrl)) + '" target="_top" rel="noopener">Start my 7-day free trial</a>' +
+          '<a class="btn block ghost" data-cta="trial" data-pos="arriba" href="' + esc(withFrom(CFG.trialUrl)) + '" target="_top" rel="noopener">Try the community free for 7 days</a>' +
         '</div>' +
-        '<div class="prose">' + r.body.map(function (p) { return '<p>' + p + '</p>'; }).join("") + '</div>' +
+        (read("lead") ? '' : keepBlock()) +
         '<div class="route"><h3>Your route</h3><ol>' + r.route.map(function (s) { return '<li><div>' + s + '</div></li>'; }).join("") + '</ol></div>' +
         '<p class="bridge">' + r.bridge + '</p>' +
         (videoBlock(CFG.nickVideo, "") ? '<div class="testimonial"><h3>Nick’s story</h3>' + videoBlock(CFG.nickVideo, "Nick, now speaking Spanish with his family").replace('class="video"', 'class="video vertical"') + '</div>' : '') +
@@ -598,7 +611,69 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
     var ml = app.querySelector(".msg-link a");
     if (ml) ml.addEventListener("click", function () { step("Paso6_ClicInstagram", { content_name: id }); });
     setupUnmute();
+    setupKeep(id);
     scrollTop();
+  }
+
+  // ---------- Correo suave dentro del resultado ----------
+  // La persona ya vio su resultado; aquí puede pedir su plan por correo.
+  // Se guarda en Systeme a través del "Inline form" (formulario integrado) del túnel Quiz interesados:
+  // pega su script en config.js (systemeFormScript). Nuestro cuadro llena ese formulario por dentro.
+  function keepBlock() {
+    return '<form class="card keep" id="keepForm" novalidate>' +
+      '<h3>Want your full plan in your inbox?</h3>' +
+      '<p>I\u2019ll send you your route step by step, a mini lesson for your learner type and simple tips to keep going. Free.</p>' +
+      '<div class="row">' +
+        '<label>First name<input id="kname" name="first_name" autocomplete="given-name" required></label>' +
+        '<label>Email<input id="kmail" name="email" type="email" autocomplete="email" inputmode="email" required></label>' +
+      '</div>' +
+      '<p class="error" id="kerr" hidden>Please add your first name and a valid email.</p>' +
+      '<button class="btn block" type="submit">Send me my plan</button>' +
+      '<p class="small">No spam. Unsubscribe anytime.</p>' +
+    '</form>' +
+    '<div id="systeme-form" hidden></div>';
+  }
+  function setupKeep(id) {
+    var form = document.getElementById("keepForm");
+    if (!form) return;
+    var box = document.getElementById("systeme-form");
+    if (CFG.systemeFormScript) {
+      var sc = document.createElement("script");
+      sc.src = CFG.systemeFormScript; sc.async = true;
+      box.appendChild(sc);
+    }
+    function native(name) { return box.querySelector('input[name="' + name + '"]'); }
+    function setVal(el, v) {
+      if (!el) return;
+      var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      setter.call(el, v);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var n = document.getElementById("kname").value.trim();
+      var m = document.getElementById("kmail").value.trim();
+      if (!n || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { document.getElementById("kerr").hidden = false; return; }
+      store("name", n);
+      trackLead(id);
+      step("Paso3_DejoCorreo", { content_name: id });
+      var mail = native("email");
+      if (mail) {
+        // Formulario de Systeme cargado: lo llenamos y lo enviamos por dentro
+        setVal(mail, m); setVal(native("first_name"), n);
+        var btn = box.querySelector('button[type="submit"], button, input[type="submit"]');
+        if (btn) btn.click();
+        form.innerHTML = '<p class="done">Done, ' + esc(cap(n)) + '! Your plan is on its way.</p><p class="small">Don\u2019t see it in a few minutes? Check your <strong>Promotions</strong> or <strong>Spam</strong> folder.</p>';
+      } else if (CFG.systemeFormScript) {
+        // El formulario de Systeme no se pudo llenar por dentro: lo mostramos tal cual
+        form.hidden = true; box.hidden = false;
+      } else {
+        // Sin formulario integrado todavía: respaldo con la página de captura de siempre
+        var url = (CFG.systemeOptinUrls || {})[id];
+        if (url) { setTimeout(function () { window.location.href = url; }, 300); }
+      }
+    });
   }
 
   // Botones de PayPal (tarjeta o PayPal) directo en la página del resultado
