@@ -190,6 +190,10 @@ em.es { font-style: italic; color: var(--primary); font-weight: 600; }
 .cta-top { margin: 4px 0 22px; }
 .cta-title { margin: 0; text-align: center; font-size: 20px; }
 #paypal-buttons { min-height: 120px; background: #fff; border-radius: 12px; padding: 12px; }
+.about { display: flex; flex-direction: column; gap: 12px; max-width: 36em; }
+.about h3 { color: var(--accent); }
+.keep { gap: 12px; border-color: var(--accent); }
+.keep h3 { font-size: 20px; }
 .signoff { font-family: "Poppins", sans-serif; font-weight: 500; color: var(--ink-soft); text-align: center; }
 footer { padding-top: 26px; font-size: 13px; color: var(--muted); text-align: center; }
 </style>
@@ -436,8 +440,12 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
     var cold = commit === "exploring" || commit === "curious";
     var optin = (cold && CFG.systemeOptinCurious) || (CFG.systemeOptinUrls || {})[id];
     step("Paso2_TerminoQuiz", { content_name: id, compromiso: commit });
-    if (optin) { setTimeout(function () { window.location.href = optin; }, 300); return; }
-    renderEmail(id);
+    // Antes: aquí se iba a la página de Systeme a dejar el correo. Ahora el resultado sale directo
+    // y el correo se pide de forma suave dentro de la página (cuadro "Get your full plan").
+    if (optin && CFG.resultFirst === false) { setTimeout(function () { window.location.href = optin; }, 300); return; }
+    if (CFG.resultFirst === false) { renderEmail(id); return; }
+    try { history.replaceState(null, "", "?type=" + id); } catch (e) {}
+    renderResult(id, "", false);
   }
 
   function renderEmail(id) {
@@ -559,13 +567,14 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
         '<span class="badge">Your learner type: ' + esc(r.name) + '</span>' +
         '<h1>' + esc(r.title(cap(name))) + '</h1>' +
         videoBlock((CFG.videos || {})[id], "Your video from Ale · 2–3 min", true) +
-        // Botones arriba, justo debajo del video (antes solo estaban al final de la página)
+        // Orden: video → explicación breve del tipo → llamada → comunidad → correo (suave)
+        '<div class="about"><h3>What it means to be a ' + esc(r.name) + '</h3>' + r.body.map(function (p) { return '<p>' + p + '</p>'; }).join("") + '</div>' +
         '<div class="cta cta-top">' +
           (CFG.callUrl ? '<a class="btn block" data-cta="call" data-pos="arriba" href="' + esc(CFG.callUrl) + '" target="_blank" rel="noopener">Book a free 30-min call with me</a>' +
             '<p class="small">A relaxed chat about your Spanish and your next step. No pressure.</p>' : '') +
-          '<a class="btn block ghost" data-cta="trial" data-pos="arriba" href="' + esc(withFrom(CFG.trialUrl)) + '" target="_top" rel="noopener">Start my 7-day free trial</a>' +
+          '<a class="btn block ghost" data-cta="trial" data-pos="arriba" href="' + esc(withFrom(CFG.trialUrl)) + '" target="_top" rel="noopener">Try the community free for 7 days</a>' +
         '</div>' +
-        '<div class="prose">' + r.body.map(function (p) { return '<p>' + p + '</p>'; }).join("") + '</div>' +
+        (read("lead") ? '' : keepBlock(id)) +
         '<div class="route"><h3>Your route</h3><ol>' + r.route.map(function (s) { return '<li><div>' + s + '</div></li>'; }).join("") + '</ol></div>' +
         '<p class="bridge">' + r.bridge + '</p>' +
         (videoBlock(CFG.nickVideo, "") ? '<div class="testimonial"><h3>Nick’s story</h3>' + videoBlock(CFG.nickVideo, "Nick, now speaking Spanish with his family").replace('class="video"', 'class="video vertical"') + '</div>' : '') +
@@ -598,7 +607,31 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
     var ml = app.querySelector(".msg-link a");
     if (ml) ml.addEventListener("click", function () { step("Paso6_ClicInstagram", { content_name: id }); });
     setupUnmute();
+    setupKeep(id);
     scrollTop();
+  }
+
+  // ---------- Correo suave dentro del resultado ----------
+  // La persona ya vio su resultado; si quiere su plan por correo, va a la misma página de captura
+  // de Systeme de siempre (túnel Quiz interesados), que la devuelve aquí con ?type=saved (ahí se dispara Lead).
+  function keepBlock(id) {
+    var url = (CFG.systemeOptinUrls || {})[id];
+    if (!url) return '';
+    return '<div class="card keep">' +
+      '<h3>Want your full plan in your inbox?</h3>' +
+      '<p>I\u2019ll send you your route step by step, a mini lesson for your learner type and simple tips to keep going. Free.</p>' +
+      '<a class="btn block" id="keepBtn" href="' + esc(url) + '" target="_top" rel="noopener">Send me my plan</a>' +
+      '<p class="small">No spam. Unsubscribe anytime.</p>' +
+    '</div>';
+  }
+  function setupKeep(id) {
+    var btn = document.getElementById("keepBtn");
+    if (!btn) return;
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      step("Paso3_ClicCorreo", { content_name: id });
+      var u = btn.href; setTimeout(function () { window.location.href = u; }, 300);
+    });
   }
 
   // Botones de PayPal (tarjeta o PayPal) directo en la página del resultado
