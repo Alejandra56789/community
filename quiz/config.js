@@ -44,12 +44,6 @@ window.QUIZ_CONFIG = {
   // (sin pasar por Systeme). Pon false para volver al flujo anterior (correo antes del resultado).
   resultFirst: true,
 
-  // Cuadro "Want your full plan in your inbox?" dentro del resultado.
-  // En Systeme: túnel "Quiz interesados" > Agregar paso > "Formulario en línea" (Inline form)
-  // > Editar > botón "Script" > copiar. Pega aquí solo el enlace del src="..." del script.
-  // Si está vacío (""), quien deja su correo pasa por la página de captura de siempre.
-  systemeFormScript: "",
-
   // Botón "Book a free 30-min call with me" debajo del botón de prueba.
   // Pega aquí tu enlace de agenda (Calendly, Google Calendar, etc.).
   // Déjalo vacío ("") para quitarlo.

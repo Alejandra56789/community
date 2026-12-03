@@ -194,10 +194,6 @@ em.es { font-style: italic; color: var(--primary); font-weight: 600; }
 .about h3 { color: var(--accent); }
 .keep { gap: 12px; border-color: var(--accent); }
 .keep h3 { font-size: 20px; }
-.keep .row { display: grid; gap: 10px; }
-@media (min-width: 560px) { .keep .row { grid-template-columns: 1fr 1.4fr; } }
-.keep .done { font-weight: 600; color: var(--accent); }
-#systeme-form { background: #fff; border-radius: 12px; padding: 8px; }
 .signoff { font-family: "Poppins", sans-serif; font-weight: 500; color: var(--ink-soft); text-align: center; }
 footer { padding-top: 26px; font-size: 13px; color: var(--muted); text-align: center; }
 </style>
@@ -578,7 +574,7 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
             '<p class="small">A relaxed chat about your Spanish and your next step. No pressure.</p>' : '') +
           '<a class="btn block ghost" data-cta="trial" data-pos="arriba" href="' + esc(withFrom(CFG.trialUrl)) + '" target="_top" rel="noopener">Try the community free for 7 days</a>' +
         '</div>' +
-        (read("lead") ? '' : keepBlock()) +
+        (read("lead") ? '' : keepBlock(id)) +
         '<div class="route"><h3>Your route</h3><ol>' + r.route.map(function (s) { return '<li><div>' + s + '</div></li>'; }).join("") + '</ol></div>' +
         '<p class="bridge">' + r.bridge + '</p>' +
         (videoBlock(CFG.nickVideo, "") ? '<div class="testimonial"><h3>Nick’s story</h3>' + videoBlock(CFG.nickVideo, "Nick, now speaking Spanish with his family").replace('class="video"', 'class="video vertical"') + '</div>' : '') +
@@ -616,63 +612,25 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
   }
 
   // ---------- Correo suave dentro del resultado ----------
-  // La persona ya vio su resultado; aquí puede pedir su plan por correo.
-  // Se guarda en Systeme a través del "Inline form" (formulario integrado) del túnel Quiz interesados:
-  // pega su script en config.js (systemeFormScript). Nuestro cuadro llena ese formulario por dentro.
-  function keepBlock() {
-    return '<form class="card keep" id="keepForm" novalidate>' +
+  // La persona ya vio su resultado; si quiere su plan por correo, va a la misma página de captura
+  // de Systeme de siempre (túnel Quiz interesados), que la devuelve aquí con ?type=saved (ahí se dispara Lead).
+  function keepBlock(id) {
+    var url = (CFG.systemeOptinUrls || {})[id];
+    if (!url) return '';
+    return '<div class="card keep">' +
       '<h3>Want your full plan in your inbox?</h3>' +
       '<p>I\u2019ll send you your route step by step, a mini lesson for your learner type and simple tips to keep going. Free.</p>' +
-      '<div class="row">' +
-        '<label>First name<input id="kname" name="first_name" autocomplete="given-name" required></label>' +
-        '<label>Email<input id="kmail" name="email" type="email" autocomplete="email" inputmode="email" required></label>' +
-      '</div>' +
-      '<p class="error" id="kerr" hidden>Please add your first name and a valid email.</p>' +
-      '<button class="btn block" type="submit">Send me my plan</button>' +
+      '<a class="btn block" id="keepBtn" href="' + esc(url) + '" target="_top" rel="noopener">Send me my plan</a>' +
       '<p class="small">No spam. Unsubscribe anytime.</p>' +
-    '</form>' +
-    '<div id="systeme-form" hidden></div>';
+    '</div>';
   }
   function setupKeep(id) {
-    var form = document.getElementById("keepForm");
-    if (!form) return;
-    var box = document.getElementById("systeme-form");
-    if (CFG.systemeFormScript) {
-      var sc = document.createElement("script");
-      sc.src = CFG.systemeFormScript; sc.async = true;
-      box.appendChild(sc);
-    }
-    function native(name) { return box.querySelector('input[name="' + name + '"]'); }
-    function setVal(el, v) {
-      if (!el) return;
-      var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-      setter.call(el, v);
-      el.dispatchEvent(new Event("input", { bubbles: true }));
-      el.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    form.addEventListener("submit", function (e) {
+    var btn = document.getElementById("keepBtn");
+    if (!btn) return;
+    btn.addEventListener("click", function (e) {
       e.preventDefault();
-      var n = document.getElementById("kname").value.trim();
-      var m = document.getElementById("kmail").value.trim();
-      if (!n || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { document.getElementById("kerr").hidden = false; return; }
-      store("name", n);
-      trackLead(id);
-      step("Paso3_DejoCorreo", { content_name: id });
-      var mail = native("email");
-      if (mail) {
-        // Formulario de Systeme cargado: lo llenamos y lo enviamos por dentro
-        setVal(mail, m); setVal(native("first_name"), n);
-        var btn = box.querySelector('button[type="submit"], button, input[type="submit"]');
-        if (btn) btn.click();
-        form.innerHTML = '<p class="done">Done, ' + esc(cap(n)) + '! Your plan is on its way.</p><p class="small">Don\u2019t see it in a few minutes? Check your <strong>Promotions</strong> or <strong>Spam</strong> folder.</p>';
-      } else if (CFG.systemeFormScript) {
-        // El formulario de Systeme no se pudo llenar por dentro: lo mostramos tal cual
-        form.hidden = true; box.hidden = false;
-      } else {
-        // Sin formulario integrado todavía: respaldo con la página de captura de siempre
-        var url = (CFG.systemeOptinUrls || {})[id];
-        if (url) { setTimeout(function () { window.location.href = url; }, 300); }
-      }
+      step("Paso3_ClicCorreo", { content_name: id });
+      var u = btn.href; setTimeout(function () { window.location.href = u; }, 300);
     });
   }
 
