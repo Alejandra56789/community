@@ -559,14 +559,14 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
         '<span class="badge">Your learner type: ' + esc(r.name) + '</span>' +
         '<h1>' + esc(r.title(cap(name))) + '</h1>' +
         videoBlock((CFG.videos || {})[id], "Your video from Ale · 2–3 min", true) +
-        // Botones arriba, justo debajo del video (antes solo estaban al final de la página)
+        '<div class="prose">' + r.body.map(function (p) { return '<p>' + p + '</p>'; }).join("") + '</div>' +
+        '<div class="route"><h3>Your route</h3><ol>' + r.route.map(function (s) { return '<li><div>' + s + '</div></li>'; }).join("") + '</ol></div>' +
+        // Botones después del texto del resultado y la ruta (primero ven su resultado)
         '<div class="cta cta-top">' +
           (CFG.callUrl ? '<a class="btn block" data-cta="call" data-pos="arriba" href="' + esc(CFG.callUrl) + '" target="_blank" rel="noopener">Book a free 30-min call with me</a>' +
             '<p class="small">A relaxed chat about your Spanish and your next step. No pressure.</p>' : '') +
           '<a class="btn block ghost" data-cta="trial" data-pos="arriba" href="' + esc(withFrom(CFG.trialUrl)) + '" target="_top" rel="noopener">Start my 7-day free trial</a>' +
         '</div>' +
-        '<div class="prose">' + r.body.map(function (p) { return '<p>' + p + '</p>'; }).join("") + '</div>' +
-        '<div class="route"><h3>Your route</h3><ol>' + r.route.map(function (s) { return '<li><div>' + s + '</div></li>'; }).join("") + '</ol></div>' +
         '<p class="bridge">' + r.bridge + '</p>' +
         (videoBlock(CFG.nickVideo, "") ? '<div class="testimonial"><h3>Nick’s story</h3>' + videoBlock(CFG.nickVideo, "Nick, now speaking Spanish with his family").replace('class="video"', 'class="video vertical"') + '</div>' : '') +
         '<div class="cta">' +
