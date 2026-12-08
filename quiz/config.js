@@ -40,10 +40,6 @@ window.QUIZ_CONFIG = {
   // Si la dejas vacía (""), van a la página de su resultado como todos.
   systemeOptinCurious: "",
 
-  // Resultado primero: al terminar el quiz la persona ve su resultado de inmediato
-  // (sin pasar por Systeme). Pon false para volver al flujo anterior (correo antes del resultado).
-  resultFirst: true,
-
   // Botón "Book a free 30-min call with me" debajo del botón de prueba.
   // Pega aquí tu enlace de agenda (Calendly, Google Calendar, etc.).
   // Déjalo vacío ("") para quitarlo.
