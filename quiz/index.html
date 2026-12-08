@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>What kind of Spanish learner are you?</title>
 <meta name="description" content="Answer 7 quick questions and get your learner type, the reason you feel stuck, and the exact first step that fits you.">
+<link rel="preconnect" href="https://player.vimeo.com">
+<link rel="preconnect" href="https://i.vimeocdn.com">
+<link rel="preconnect" href="https://f.vimeocdn.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Raleway:wght@400;500;600&display=swap">
@@ -157,6 +160,7 @@ input {
   background: #FED554; color: #093A3E; font: 600 15px/1.2 "Poppins", sans-serif; padding: 11px 18px; border-radius: 999px;
   box-shadow: 0 6px 18px rgba(0,0,0,.28); white-space: nowrap; }
 .unmute[hidden] { display: none; }
+.video-hint { margin: 0 0 -14px; text-align: center; font-family: "Poppins", sans-serif; font-size: 15px; font-weight: 500; color: var(--accent); }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video .ph { text-align: center; color: #EAF4F3; padding: 16px; display: grid; gap: 10px; justify-items: center; }
 .video .play {
@@ -485,9 +489,10 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
       var h = vm[2] || vm[3];
       var src = 'https://player.vimeo.com/video/' + vm[1] + (h ? '?h=' + h + '&' : '?') + 'title=0&byline=0&portrait=0&badge=0&vimeo_logo=0&dnt=1';
       if (auto) {
-        // Intenta arrancar con sonido; si el navegador lo bloquea, Vimeo arranca en silencio y mostramos el botón.
-        return '<div class="video"><iframe id="main-video" src="' + src + '&autoplay=1&autopause=0&playsinline=1" data-src="' + src + '" title="' + esc(label) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>' +
-          '<button type="button" class="unmute" id="unmute" hidden>\uD83D\uDD0A Tap to turn on the sound</button></div>';
+        // Sin autoplay: el autoplay arrancaba en silencio y activar el sonido desde fuera del reproductor
+        // fallaba o tardaba (sobre todo en iPhone). Un toque en el ▶ de Vimeo reproduce CON sonido a la primera.
+        return '<p class="video-hint">\u25B6 Tap the video to watch it (with sound)</p>' +
+          '<div class="video"><iframe id="main-video" src="' + src + '&playsinline=1" title="' + esc(label) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>';
       }
       return '<div class="video"><iframe src="' + src + '" title="' + esc(label) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
     }
@@ -499,55 +504,25 @@ src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
   }
 
   var videoType = "";
+  // Medición: cuánto ven del video CON sonido
   function setupUnmute() {
-    var btn = document.getElementById("unmute"), frame = document.getElementById("main-video");
-    if (!btn || !frame) return;
-    var player = null;
-    function hide() { btn.hidden = true; }
-    function withPlayer(cb) {
-      if (player) return cb();
-      if (window.Vimeo && window.Vimeo.Player) { player = new window.Vimeo.Player(frame); return cb(); }
-      var sc = document.createElement("script"); sc.src = "https://player.vimeo.com/api/player.js";
-      sc.onload = function () { player = new window.Vimeo.Player(frame); cb(); };
-      sc.onerror = function () { cb(); };
-      document.head.appendChild(sc);
-    }
-    function check(first) {
-      if (!player) return;
-      Promise.all([player.getMuted(), player.getVolume(), player.getPaused()]).then(function (v) {
-        btn.hidden = !(v[0] || v[1] === 0 || (first === true && v[2]));
-      }).catch(function () {});
-    }
-    withPlayer(function () {
-      if (!player) { btn.hidden = false; return; }
-      player.on("play", function () { check(); });
-      player.on("volumechange", function () { check(); });
-      // Medición: cuánto ven del video CON sonido (el autoplay en silencio no cuenta)
-      var sent = {};
+    var frame = document.getElementById("main-video");
+    if (!frame) return;
+    function start() {
+      var player = new window.Vimeo.Player(frame), sent = {};
       player.on("timeupdate", function (d) {
-        player.getMuted().then(function (muted) {
-          if (muted) return;
-          player.getVolume().then(function (vol) {
-            if (!vol) return;
-            if (!sent.a) { sent.a = 1; step("Paso5_VideoConSonido", { content_name: videoType }); }
-            if (d.percent >= 0.5 && !sent.b) { sent.b = 1; step("Paso5b_VideoMitad", { content_name: videoType }); }
-            if (d.percent >= 0.9 && !sent.c) { sent.c = 1; step("Paso5c_VideoCompleto", { content_name: videoType }); }
-          }).catch(function () {});
+        Promise.all([player.getMuted(), player.getVolume()]).then(function (v) {
+          if (v[0] || !v[1]) return;
+          if (!sent.a) { sent.a = 1; step("Paso5_VideoConSonido", { content_name: videoType }); }
+          if (d.percent >= 0.5 && !sent.b) { sent.b = 1; step("Paso5b_VideoMitad", { content_name: videoType }); }
+          if (d.percent >= 0.9 && !sent.c) { sent.c = 1; step("Paso5c_VideoCompleto", { content_name: videoType }); }
         }).catch(function () {});
       });
-      setTimeout(function () { check(true); }, 2500);
-    });
-    btn.addEventListener("click", function () {
-      hide();
-      if (player) {
-        player.setMuted(false).catch(function () {});
-        player.setVolume(1).catch(function () {});
-        player.setCurrentTime(0).catch(function () {});
-        player.play().catch(function () {});
-      } else {
-        frame.src = frame.getAttribute("data-src") + "&autoplay=1&playsinline=1";
-      }
-    });
+    }
+    if (window.Vimeo && window.Vimeo.Player) return start();
+    var sc = document.createElement("script"); sc.src = "https://player.vimeo.com/api/player.js";
+    sc.onload = start;
+    document.head.appendChild(sc);
   }
 
   function renderResult(id, name, fromSysteme) {
