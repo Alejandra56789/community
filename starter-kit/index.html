@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 1 · Spanish Starter Kit · ProgresSpanish</title>
+<meta name="description" content="Your free Day 1 lesson: your first real Spanish sentences, for total beginners.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://player.vimeo.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Raleway:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #0E4444; --surface: #13504F; --surface-soft: #175B5A; --ink: #EAF6F6;
+  --ink-soft: #C9E0E0; --muted: #9FBFBE; --line: rgba(98,217,214,.22);
+  --primary: #F3EFC9; --primary-ink: #0A2E2E; --primary-hover: #FFFBDD;
+  --accent: #62D9D6; --accent-soft: rgba(98,217,214,.14); --beige: #E0A48C;
+  --shadow: 0 1px 2px rgba(0,0,0,.2), 0 8px 24px rgba(0,0,0,.22);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Raleway", "Segoe UI", system-ui, sans-serif; font-size: 17px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 640px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: max(20px, env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-bottom, 0px));
+}
+header.brand { padding-block: 4px 18px; }
+.logo { font-family: "Poppins", system-ui, sans-serif; font-weight: 600; font-size: 15px; color: var(--ink); }
+.logo b { color: var(--primary); font-weight: 700; }
+main { display: flex; flex-direction: column; gap: 30px; }
+h1, h2, h3 { font-family: "Poppins", system-ui, sans-serif; color: var(--ink); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(30px, 7vw, 40px); font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: clamp(23px, 5.4vw, 30px); font-weight: 600; }
+h3 { font-size: 19px; font-weight: 600; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 16px; }
+.badge {
+  align-self: flex-start; font-family: "Poppins", sans-serif; font-size: 12px; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
+  background: var(--accent-soft); border: 1px solid var(--accent); padding: 6px 12px; border-radius: 999px;
+}
+.lead { font-size: 18px; color: var(--ink-soft); }
+.inbox-note { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--accent-soft); font-size: 15px; color: var(--ink-soft); }
+.video {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(135deg, #093A3E 0%, #0B4F55 100%); display: grid; place-items: center; box-shadow: var(--shadow);
+}
+.video.vertical { aspect-ratio: 9 / 16; max-width: 340px; margin: 0 auto; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video .ph { text-align: center; color: #EAF4F3; padding: 16px; display: grid; gap: 10px; justify-items: center; font-family: "Poppins", sans-serif; font-size: 14px; }
+.video .play { width: 58px; height: 58px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; }
+.video .play::after { content: ""; border-left: 18px solid #093A3E; border-top: 11px solid transparent; border-bottom: 11px solid transparent; margin-left: 5px; }
+.video-hint { text-align: center; font-family: "Poppins", sans-serif; font-size: 15px; font-weight: 500; color: var(--accent); margin-bottom: -8px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 22px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px;
+}
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 16px; }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+.steps > li > div { min-width: 0; display: grid; gap: 6px; }
+.steps > li::before {
+  content: counter(s); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  font-family: "Poppins", sans-serif; font-weight: 600; font-size: 14px; background: var(--accent); color: #093A3E;
+}
+.ex { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
+.ex span { font-size: 15px; color: var(--ink-soft); }
+em.es { font-style: normal; color: var(--primary); font-weight: 600; font-family: "Poppins", sans-serif; }
+.days { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.days li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; padding: 12px 14px; border-radius: 12px; background: var(--surface-soft); }
+.days b { font-family: "Poppins", sans-serif; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+.days strong { font-family: "Poppins", sans-serif; color: var(--primary); }
+.checks { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+.checks li { padding-left: 28px; position: relative; color: var(--ink-soft); }
+.checks li::before { content: "\2713"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; justify-content: center; font-family: "Poppins", sans-serif; }
+.price b { white-space: nowrap; }
+.price b { font-size: 34px; color: var(--primary); }
+.price span { color: var(--muted); font-size: 15px; }
+.btn {
+  appearance: none; border: 0; cursor: pointer; text-decoration: none; text-align: center;
+  font-family: "Poppins", sans-serif; font-weight: 600; font-size: 17px;
+  background: var(--primary); color: var(--primary-ink); padding: 16px 26px; border-radius: 14px; display: block;
+  transition: background .15s ease, transform .1s ease;
+}
+.btn:hover { background: var(--primary-hover); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn.ghost { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+.small { font-size: 14px; color: var(--muted); text-align: center; }
+.about { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; }
+.about img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
+.signoff { font-family: "Poppins", sans-serif; font-weight: 500; color: var(--ink-soft); text-align: center; }
+footer { padding-top: 30px; font-size: 13px; color: var(--muted); text-align: center; }
+</style>
+<script src="/starter-kit/config.js"></script>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '633455245862715');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=633455245862715&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+<div class="wrap">
+  <header class="brand"><span class="logo">Progres<b>Spanish</b></span></header>
+  <main>
+
+    <section>
+      <p class="inbox-note" id="inboxNote" hidden>I also sent this lesson to your email. Don&rsquo;t see it? Check your <strong>Promotions</strong> or <strong>Spam</strong> folder and move it to your main inbox, so you get the next ones.</p>
+      <span class="badge">Day 1 &middot; Free lesson</span>
+      <h1>Your first real Spanish sentences start today</h1>
+      <p class="lead">This is Day 1 of the Spanish Starter Kit, made for total beginners. In 10 minutes you&rsquo;ll learn how Spanish sounds and how to say, deny and ask anything with the same simple sentence.</p>
+      <div id="day1Video"></div>
+    </section>
+
+    <section class="card">
+      <h3>Today&rsquo;s lesson in 3 steps</h3>
+      <ol class="steps">
+        <li><div>
+          <p><strong>Spanish vowels always sound the same.</strong> Five sounds, no surprises: <em class="es">a, e, i, o, u</em>.</p>
+          <div class="ex"><em class="es">casa &middot; mesa &middot; s&iacute; &middot; sol &middot; t&uacute;</em><span>Say each word out loud. Short, clean vowels.</span></div>
+        </div></li>
+        <li><div>
+          <p><strong>Say it.</strong> Start with what you do.</p>
+          <div class="ex"><em class="es">Yo hablo ingl&eacute;s.</em><span>I speak English.</span></div>
+          <p><strong>Deny it.</strong> Just put <em class="es">no</em> before the verb.</p>
+          <div class="ex"><em class="es">Yo no hablo mucho espa&ntilde;ol.</em><span>I don&rsquo;t speak much Spanish.</span></div>
+        </div></li>
+        <li><div>
+          <p><strong>Ask it.</strong> Same words, question tone. No extra words needed.</p>
+          <div class="ex"><em class="es">&iquest;Hablas ingl&eacute;s?</em><span>Do you speak English?</span></div>
+        </div></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h3>Your practice for today</h3>
+      <p>Say these 3 sentences about <strong>you</strong> out loud, and record yourself on your phone. Keep the recording: on Day 7 you&rsquo;ll hear how much you&rsquo;ve changed.</p>
+      <div class="ex"><em class="es">Yo vivo en ______.</em><span>I live in ______.</span></div>
+      <div class="ex"><em class="es">Yo no hablo mucho espa&ntilde;ol.</em><span>I don&rsquo;t speak much Spanish.</span></div>
+      <div class="ex"><em class="es">&iquest;T&uacute; hablas ingl&eacute;s?</em><span>Do you speak English?</span></div>
+    </section>
+
+    <section id="offer">
+      <span class="badge">Days 2 to 7</span>
+      <h2>The 5 verbs that hold up real conversations</h2>
+      <p class="lead">Most beginners learn hundreds of words and still can&rsquo;t build a sentence. In the Spanish Starter Kit you learn the 5 verbs you&rsquo;ll use in almost every conversation, one per day.</p>
+      <ul class="days">
+        <li><b>Day 2</b><div><strong>HAY</strong> &middot; describe your home and your city</div></li>
+        <li><b>Day 3</b><div><strong>SER</strong> &middot; say who you are and where you&rsquo;re from</div></li>
+        <li><b>Day 4</b><div><strong>ESTAR</strong> &middot; how you are and where you are</div></li>
+        <li><b>Day 5</b><div><strong>TENER</strong> &middot; your family, your age, what you have</div></li>
+        <li><b>Day 6</b><div><strong>GUSTAR</strong> &middot; what you like and what you don&rsquo;t</div></li>
+        <li><b>Day 7</b><div><strong>All together</strong> &middot; your first 1-minute introduction in Spanish, with personal feedback from me on your audio</div></li>
+      </ul>
+      <div class="card">
+        <h3>Every day you get</h3>
+        <ul class="checks">
+          <li>A short video lesson with me</li>
+          <li>Text and audio training, so your ear gets used to real Spanish</li>
+          <li>3 step-by-step practices, from easy to real life</li>
+          <li>On Day 7, a personal voice message from me about your Spanish</li>
+        </ul>
+        <div class="price"><b id="priceText">USD 15</b><span>one payment &middot; lifetime access</span></div>
+        <a class="btn" id="buyBtn" href="#" hidden>Get the full Starter Kit</a>
+        <p class="small" id="buyNote">The full Kit opens soon. Watch your email.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="about">
+        <img src="/alejandra-nueva.jpg" alt="Ale, Spanish teacher" width="84" height="84" loading="lazy">
+        <div>
+          <h3>Hi, I&rsquo;m Ale</h3>
+          <p class="lead" style="font-size:16px">A Spanish teacher from Colombia. I help English-speaking adults stop translating in their heads and start speaking, with a clear, step-by-step method.</p>
+        </div>
+      </div>
+      <div id="testimonial"></div>
+    </section>
+
+    <section id="waBox" hidden>
+      <p class="lead" style="text-align:center">Questions, or want to say your first <em class="es">hola</em>? Write to me.</p>
+      <a class="btn ghost" id="waBtn" href="#" target="_blank" rel="noopener">Say hola on WhatsApp</a>
+    </section>
+
+    <p class="signoff">&iexcl;Un abrazo! Ale</p>
+  </main>
+  <footer>&copy; ProgresSpanish &middot; Ale Sotelo</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var CFG = window.KIT_CONFIG || {};
+  var params = new URLSearchParams(location.search);
+
+  function track(name, data, standard) {
+    try { if (window.fbq) window.fbq(standard ? "track" : "trackCustom", name, data || {}); } catch (e) {}
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function videoHtml(url, label, vertical, hint) {
+    var vm = String(url || "").match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([A-Za-z0-9]+))?(?:\?h=([A-Za-z0-9]+))?/);
+    var cls = "video" + (vertical ? " vertical" : "");
+    if (!vm) return '<div class="' + cls + '"><div class="ph"><div class="play"></div><span>' + esc(label) + '</span></div></div>';
+    var h = vm[2] || vm[3];
+    var src = "https://player.vimeo.com/video/" + vm[1] + (h ? "?h=" + h + "&" : "?") + "title=0&byline=0&portrait=0&badge=0&vimeo_logo=0&dnt=1&playsinline=1";
+    return (hint ? '<p class="video-hint">\u25B6 Tap the video to watch it (with sound)</p>' : "") +
+      '<div class="' + cls + '"><iframe src="' + src + '" title="' + esc(label) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen' + (hint ? "" : ' loading="lazy"') + '></iframe></div>';
+  }
+
+  // Video del Día 1 y testimonio
+  document.getElementById("day1Video").innerHTML = videoHtml(CFG.day1Video, "Day 1 video coming soon", false, !!CFG.day1Video);
+  if (CFG.testimonialVideo) {
+    document.getElementById("testimonial").innerHTML =
+      '<h3 style="text-align:center;margin-bottom:12px">What Nick says about learning with me</h3>' +
+      videoHtml(CFG.testimonialVideo, "Nick's story", true, false);
+  }
+
+  // Precio y botón de compra
+  if (CFG.price) document.getElementById("priceText").textContent = CFG.price;
+  if (CFG.checkoutUrl) {
+    var buy = document.getElementById("buyBtn");
+    buy.href = CFG.checkoutUrl;
+    buy.textContent = "Get the full Starter Kit \u00B7 " + (CFG.price || "USD 15");
+    buy.hidden = false;
+    document.getElementById("buyNote").textContent = "One payment. No subscription.";
+    buy.addEventListener("click", function () {
+      track("Kit_ClicComprar");
+      track("InitiateCheckout", { value: 15, currency: "USD", content_name: "Spanish Starter Kit" }, true);
+    });
+  }
+
+  // WhatsApp
+  var wa = String(CFG.whatsappNumber || "").replace(/\D/g, "");
+  if (wa) {
+    var waBtn = document.getElementById("waBtn");
+    waBtn.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent("\u00A1Hola Ale! I just did Day 1 of the Spanish Starter Kit.");
+    waBtn.addEventListener("click", function () { track("Kit_ClicWhatsApp"); });
+    document.getElementById("waBox").hidden = false;
+  }
+
+  // Lead: solo cuando la persona llega desde la página de captura de Systeme (?saved=1), una vez por navegador
+  if (params.get("saved") === "1") {
+    document.getElementById("inboxNote").hidden = false;
+    var done = false;
+    try { done = localStorage.getItem("ps_kit_lead") === "1"; } catch (e) {}
+    if (!done) {
+      track("Lead", { content_name: "Starter Kit Day 1" }, true);
+      try { localStorage.setItem("ps_kit_lead", "1"); } catch (e) {}
+    }
+  }
+  track("Kit_VioDia1");
+})();
+</script>
+</body>
+</html>
